@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f3e8">
+  <meta name="description" content="Physical AI 第4回演習の5テーマを、マンガと動くシミュレーションで読む。">
+  <title>マンガで読む ロボットの動力学｜Physical AI 第4回演習</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#lesson">本文へ</a>
+  <header class="mast">
+    <div class="wrap mast-inner">
+      <a class="brand" href="#start"><span aria-hidden="true">✦</span> Physical AI 工作室</a>
+      <a class="review-link" href="#review">おさらい <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
+  <div class="cover-wrap">
+    <div class="cover wrap">
+      <div class="cover-copy">
+        <p class="eyebrow"><span></span> PHYSICAL AI <b>／</b> 第4回演習</p>
+        <h1>マンガで読む<br><span class="title-line">ロボットの<span class="accent">動力学</span></span></h1>
+        <p>箱を持つ。腕を支える。狙った線を描く。<br>モーターに必要な力を、5つの実験で探ろう。</p>
+        <a class="button primary" href="#load">マンガを読み始める <span aria-hidden="true">→</span></a>
+      </div>
+      <figure class="cover-art">
+        <img src="./assets/cover.jpg" width="440" height="440" alt="アオイと小さな相棒ピコが、箱を持ち上げるロボットアームを観察する。">
+        <figcaption>同じ動きなら、必要な力も同じ？</figcaption>
+      </figure>
+    </div>
+  </div>
+  <div class="rail">
+    <nav class="wrap tabs" aria-label="スライドの目次">
+      <a href="#start" aria-current="step">はじめに</a>
+      <a href="#load"><span>01</span> 荷重と外力</a>
+      <a href="#methods"><span>02</span> 2つの計算法</a>
+      <a href="#gravity"><span>03</span> 重力補償</a>
+      <a href="#inverse"><span>04</span> 逆動力学</a>
+      <a href="#forward"><span>05</span> 順動力学</a>
+      <a href="#review">おさらい</a>
+    </nav>
+    <div class="progress" aria-hidden="true"><div></div></div>
+  </div>
+  <main id="lesson" class="wrap">
+    <noscript><p>図解と実験を操作するには JavaScript を有効にしてください。</p></noscript>
+    <section class="slide" id="start" aria-labelledby="start-title">
+      <div class="heading"><p class="eyebrow">はじめに</p><h2 id="start-title">腕を動かす力を、どうやって決める？</h2></div>
+      <div class="scene">
+        <figure class="panel"><img src="./assets/intro.jpg" width="440" height="440" alt="アオイがピコと一緒に作業台のロボットアームを調べる。"></figure>
+        <div class="dialog">
+          <p class="bubble aoi"><b>アオイ</b> 前回は、手先を棚に届けるための角度を求めたよね。</p>
+          <p class="bubble pico"><b>ピコ</b> 今回は箱を持たせよう。関節を回す力、つまりトルクがどれだけ必要か調べるよ。</p>
+          <p class="takeaway">運動学で求めた姿勢や軌道に<strong>質量・重力・外力</strong>を加えると、動きと力を結びつけられます。</p>
+        </div>
+      </div>
+      <div class="equation" aria-label="慣性、速度の影響、重力の合計は、モーターのトルクと外力によるトルクの合計に等しい">
+        <span><b>M(q) q̈</b>加速させる分</span><i>＋</i><span><b>C(q, q̇)</b>速度による分</span><i>＋</i><span><b>G(q)</b>重力を支える分</span><i>＝</i><span><b>τ ＋ JᵀF</b>モーターと外力</span>
+      </div>
+      <p class="note">q は関節角、q̇ は角速度、q̈ は角加速度。F は手先が受ける力です。この教材では C をコリオリ・遠心トルクのベクトルとして表します。</p>
+    </section>
+    <section class="slide" id="load" aria-labelledby="load-title">
+      <div class="heading"><p class="eyebrow">演習 01 · 荷重と外力</p><h2 id="load-title">箱を重くすると、どの関節がつらい？</h2></div>
+      <div class="scene">
+        <figure class="panel"><img src="./assets/load.jpg" width="440" height="440" loading="lazy" alt="アオイが荷物を支えるロボットアームをのぞき込む。"></figure>
+        <div class="dialog">
+          <p class="bubble aoi"><b>アオイ</b> 箱におもりを足したら、肩のモーターまで頑張り始めた！</p>
+          <p class="bubble pico"><b>ピコ</b> 手先の重さは、そこにつながる関節みんなに効くよ。同じ力で押しても、向きが変われば関節ごとの効き方は変わる。</p>
+          <p class="takeaway"><strong>質量を変えると M と G が変わります。</strong>同じ姿勢・質量で外力の向きだけを変えると、外力の項 JᵀF が変わります。</p>
+        </div>
+      </div>
+      <div class="lab">
+        <div class="lab-head"><h3>荷物と、押す向きを変えてみよう</h3><p>まず外力を 0 N にして荷重を増やし、次に力を入れて向きを振ろう。</p></div>
+        <div class="lab-body">
+          <div class="stage"><canvas id="load-plot" role="img" aria-label="3関節アーム、手先の荷重、外力の向き"></canvas><div class="legend"><span>● 手先の荷重</span><span class="mint-ink">→ 外力 F</span></div></div>
+          <div class="controls">
+            <div class="ranges" id="load-controls"></div>
+            <div id="load-values"></div>
+            <details><summary>質量行列 M を表示</summary><div id="load-matrix"></div></details>
+          </div>
+        </div>
+        <p class="lab-note">長さ 1 m、質量 1 kg のリンク3本の学習用モデルです。荷物は手先の点質量とし、静止に必要なモータートルクを τ = G − JᵀF で求めます。正は反時計回りです。</p>
+      </div>
+    </section>
+    <section class="slide" id="methods" aria-labelledby="methods-title">
+      <div class="heading"><p class="eyebrow">演習 02 · 2つの計算法</p><h2 id="methods-title">エネルギーで解く。力のリレーで解く。</h2></div>
+      <div class="scene">
+        <figure class="panel"><img src="./assets/methods.jpg" width="440" height="440" loading="lazy" alt="ノートを開くアオイと、腕の図を指すピコ。"></figure>
+        <div class="dialog">
+          <p class="bubble aoi"><b>アオイ</b> 私は全部のリンクのエネルギーから、回す力を求めるね。</p>
+          <p class="bubble pico"><b>ピコ</b> 僕は土台から手先へ動きを伝えて、帰りは力を集める。条件が同じなら、答えはそろうはず！</p>
+          <p class="takeaway"><strong>ラグランジュ法</strong>はエネルギー K − V から式の構造を読み解きます。<strong>RNEA</strong>は速度・加速度を先端へ、力・モーメントを根元へ伝え、リンクを2方向にたどります。</p>
+        </div>
+      </div>
+      <div class="lab">
+        <div class="lab-head"><h3>同じ条件でトルクを照合しよう</h3><p>運動の種類を変え、次の段階を押して RNEA の往復を確認。</p></div>
+        <div class="lab-body">
+          <div class="stage"><canvas id="method-plot" role="img" aria-label="RNEAが動きと力を伝える順序"></canvas><p class="legend" id="method-phase" role="status"></p></div>
+          <div class="controls">
+            <div class="selectors"><label>関節数 <select id="method-count"><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option></select></label><label>運動 <select id="method-motion"><option value="still">静止</option><option value="speed">一定角速度</option><option value="accel" selected>加速</option></select></label></div>
+            <div class="button-row"><button id="method-next" class="button primary" type="button">次の段階</button><button id="method-bench" class="button" type="button">計算時間を測る</button></div>
+            <div id="method-values"></div><p id="method-time" class="note" role="status"></p>
+          </div>
+        </div>
+        <p class="lab-note">同じ点質量モデルで M・C・G を数値評価し、再帰で求めた結果と比較します。RNEA の基本手順は O(n)。計測はこのブラウザーでの評価時間で、記号式の導出時間と実装の違いは別に考えます。</p>
+      </div>
+    </section>
+    <section class="slide" id="gravity" aria-labelledby="gravity-title">
+      <div class="heading"><p class="eyebrow">演習 03 · 重力補償</p><h2 id="gravity-title">止まっている腕に、どうして力がいる？</h2></div>
+      <div class="scene">
+        <figure class="panel"><img src="./assets/gravity.jpg" width="440" height="440" loading="lazy" alt="アオイとピコが、水平に伸びた腕とおもりのつり合いを調べる。"></figure>
+        <div class="dialog">
+          <p class="bubble aoi"><b>アオイ</b> 腕を水平にして止めたのに、肩がいちばん大変そう。</p>
+          <p class="bubble pico"><b>ピコ</b> 肩は先にあるリンク全部の重さを受け持つよ。真上にそろえたら、重さが腕を回そうとする力はどうなるかな？</p>
+          <p class="takeaway">静止時は速度も加速度もゼロなので、外力なしなら <strong>τ = G(q)</strong>。各重心までの<strong>水平距離</strong>で、重力の回す効き方が決まります。</p>
+        </div>
+      </div>
+      <div class="lab">
+        <div class="lab-head"><h3>水平と真上を比べよう</h3><p>姿勢を選ぶか、3つの関節を個別に動かしてみよう。</p></div>
+        <div class="lab-body">
+          <div class="stage"><canvas id="gravity-plot" role="img" aria-label="腕の姿勢、各リンクの重心と下向きの重力、関節の補償トルク"></canvas><div class="legend"><span>↓ 重心に働く重力</span><span class="mint-ink">⟲ 補償トルク</span></div></div>
+          <div class="controls">
+            <div class="button-row" id="gravity-presets"><button class="button" data-angles="0,0,0" type="button">水平</button><button class="button" data-angles="90,0,0" type="button">真上</button><button class="button" data-angles="45,-75,80" type="button">折り曲げる</button></div>
+            <div id="gravity-controls" class="ranges"></div><div id="gravity-values"></div>
+          </div>
+        </div>
+        <p class="lab-note">ノートブックと同じ長さ（0.40、0.30、0.20 m）と質量（2.0、1.5、1.0 kg）。各重心はリンクの中央です。重力補償は位置エネルギー V を関節角で微分して求めます。</p>
+      </div>
+    </section>
+    <section class="slide" id="inverse" aria-labelledby="inverse-title">
+      <div class="heading"><p class="eyebrow">演習 04 · 逆動力学</p><h2 id="inverse-title">この線を描くには、どれだけ回せばいい？</h2></div>
+      <div class="scene">
+        <figure class="panel"><img src="./assets/inverse.jpg" width="440" height="440" loading="lazy" alt="アオイが、ペンを持ったアームの軌道を指さす。"></figure>
+        <div class="dialog">
+          <p class="bubble aoi"><b>アオイ</b> 手先のペンで、次は丸と四角を描きたいな。</p>
+          <p class="bubble pico"><b>ピコ</b> まず通り道から関節の角度を出そう。速さと加速度も分かれば、必要なトルクを先に計算できる。</p>
+          <p class="takeaway"><strong>動き → トルク</strong>が逆動力学。必要なトルクを先回りして与えるのがフィードフォワードです。実際の追従ではセンサーでずれを補います。</p>
+        </div>
+      </div>
+      <div class="lab">
+        <div class="lab-head"><h3>トルクの内訳を一つずつ外そう</h3><p>速度を上げて M・C・G を切り替え、グラフがどこで変わるか見よう。</p></div>
+        <div class="lab-body">
+          <div class="stage"><canvas id="inverse-plot" role="img" aria-label="2関節アームの目標軌道と関節トルクの時系列"></canvas><div class="legend"><span>━ 関節 1</span><span class="mint-ink">━ 関節 2</span></div></div>
+          <div class="controls">
+            <label class="selector">目標軌道 <select id="inverse-path"><option value="circle">円</option><option value="square">角を丸めた四角</option><option value="sine">関節の正弦波</option></select></label>
+            <div id="inverse-controls" class="ranges"></div>
+            <fieldset id="inverse-terms"><legend>足し合わせる項</legend><label><input type="checkbox" checked value="inertia"> 慣性 M q̈</label><label><input type="checkbox" checked value="velocity"> コリオリ・遠心 C</label><label><input type="checkbox" checked value="gravity"> 重力 G</label></fieldset>
+            <div class="button-row"><button class="button primary" id="inverse-play" type="button">▶ 再生</button><button class="button" id="inverse-reset" type="button">最初へ</button></div>
+            <div id="inverse-values"></div>
+          </div>
+        </div>
+        <p class="lab-note">ノートブックの正弦波コードと同じ棒慣性つき2Rモデルに、円と丸角四角の手先軌道を追加しました。チェックはトルクの見積もりだけに適用され、図は指定された目標軌道を表示します。</p>
+      </div>
+    </section>
+    <section class="slide" id="forward" aria-labelledby="forward-title">
+      <div class="heading"><p class="eyebrow">演習 05 · 順動力学</p><h2 id="forward-title">力を与えたら、どんな動きになる？</h2></div>
+      <div class="scene">
+        <figure class="panel"><img src="./assets/forward.jpg" width="440" height="440" loading="lazy" alt="小さな台車の上で棒が揺れ、アオイとピコが観察している。"></figure>
+        <div class="dialog">
+          <p class="bubble aoi"><b>アオイ</b> 肩だけにトルクを入れたのに、ひじまで動いた！</p>
+          <p class="bubble pico"><b>ピコ</b> つながっているから、肩を回すと先のリンクも一緒に加速するよ。台車を押すと棒が揺れるのも、結合の一例だね。</p>
+          <p class="takeaway"><strong>力 → 動き</strong>が順動力学。今の姿勢・速度・入力から加速度を解き、時間を細かく進めて先の動きを計算します。</p>
+        </div>
+      </div>
+      <div class="lab">
+        <div class="lab-head"><h3>押し続けるか、一瞬だけ押すか</h3><p>腕では肩だけを駆動。カートポールでは台車を押し、棒の傾きを観察しよう。</p></div>
+        <div class="lab-body">
+          <div class="stage"><canvas id="forward-plot" role="img" aria-label="アームまたはカートポールの応答と角度の時系列"></canvas><div class="legend" id="forward-legend"></div></div>
+          <div class="controls">
+            <div class="selectors"><label>システム <select id="forward-system"><option value="2">2R アーム</option><option value="3">3R アーム</option><option value="cart">カートポール</option></select></label><label>入力方式 <select id="forward-mode"><option value="constant">一定</option><option value="pulse">短い入力（0.1 秒）</option></select></label></div>
+            <div id="forward-controls" class="ranges"></div>
+            <div class="button-row"><button class="button primary" id="forward-play" type="button">▶ 再生</button><button class="button" id="forward-reset" type="button">最初へ</button></div>
+            <div id="forward-values"></div>
+          </div>
+        </div>
+        <p class="lab-note">アームは中点の点質量モデルで、重力・慣性・速度による結合を計算します。カートポールは直立から 5° 傾いた状態で開始。摩擦と可動域の制限を省いたモデルです。</p>
+      </div>
+    </section>
+    <section class="slide" id="review" aria-labelledby="review-title">
+      <div class="heading"><p class="eyebrow">おさらい</p><h2 id="review-title">箱を無事に運ぶための5つの見方</h2></div>
+      <div class="scene">
+        <figure class="panel"><img src="./assets/review.jpg" width="440" height="440" loading="lazy" alt="アオイとピコが工作台で実験の成功を喜ぶ。"></figure>
+        <div class="dialog">
+          <p class="bubble aoi"><b>アオイ</b> 荷物を量って、どんな動きをさせるか決めて、それに必要なトルクを調べるんだね。</p>
+          <p class="bubble pico"><b>ピコ</b> そう。最後に、そのトルクでどう動くかもシミュレーションで確かめよう。</p>
+          <ol class="recap"><li>荷重・外力から関節への負担を調べる</li><li>同じモデルを2つの計算法で照合する</li><li>姿勢ごとの重力補償を求める</li><li>目標の動きからトルクを逆算する</li><li>トルクを与えたときの運動を予測する</li></ol>
+        </div>
+      </div>
+      <div class="lab quiz">
+        <div class="lab-head"><h3>理解チェック</h3></div>
+        <details><summary>1. 力の大きさが同じでも、押す向きが違うとトルクは変わる？</summary><p>変わります。関節から力の作用線までの垂直距離が変わるためです。演習1で、力をリンクに平行に近づけてみましょう。</p></details>
+        <details><summary>2. アームを真上に伸ばしたとき、重力補償はどうなる？</summary><p>理想モデルではゼロです。重心と関節が同じ鉛直線上にあるので、重力が関節を回すモーメントを持ちません。</p></details>
+        <details><summary>3. 肩に 5 N·m を入れたときの動きを知りたい。使うのは順？ 逆？</summary><p>順動力学です。指令トルクから加速度を求め、時間を進めて姿勢を予測します。</p></details>
+      </div>
+    </section>
+    <nav class="pager" aria-label="スライド送り">
+      <a class="button" id="previous" href="#start">← 前へ</a>
+      <span id="page-count" aria-live="polite">1 / 7</span>
+      <a class="button primary" id="next" href="#load">次へ →</a>
+    </nav>
+  </main>
+  <footer class="footer"><div class="wrap"><strong>Physical AI 第4回演習</strong><span>『第4回演習資料（日本語版）』をもとにした学習用マンガ</span></div></footer>
+</body>
+</html>
