@@ -67,22 +67,16 @@ h1 { margin-block: .55rem 1rem; font-size: clamp(2rem, 4.5vw, 3.9rem); font-weig
 @keyframes slide-in { from { opacity: .4; translate: 0 8px; } to { opacity: 1; translate: 0 0; } }
 .heading { margin-bottom: clamp(1rem, 2.5vw, 1.9rem); }
 .heading h2 { margin-top: .38rem; font-size: clamp(1.65rem, 3.85vw, 3.05rem); font-weight: 900; letter-spacing: -.055em; }
-.scene { display: grid; grid-template-columns: .94fr 1.06fr; gap: clamp(1.1rem, 3.8vw, 3.25rem); align-items: center; margin-bottom: 2rem; }
+.scene { display: grid; grid-template-columns: .94fr 1.06fr; gap: clamp(1.1rem, 3.8vw, 3.25rem); align-items: center; margin-bottom: 1.4rem; }
 .panel { overflow: hidden; border: 2px solid var(--ink); border-radius: 10px; background: #e4dcca; }
 .panel img { aspect-ratio: 1.49; object-fit: cover; }
 .dialog { display: grid; align-content: start; gap: .8rem; }
-.bubble, .takeaway { position: relative; padding: .8rem 1rem; border: 1px solid var(--line); border-radius: 13px 13px 13px 3px; background: var(--cream); }
+.bubble { position: relative; padding: .8rem 1rem; border: 1px solid var(--line); border-radius: 13px 13px 13px 3px; background: var(--cream); }
 .bubble b { display: block; font-size: .77rem; letter-spacing: .07em; color: var(--orange); }
 .bubble.pico { border-radius: 13px 13px 3px 13px; background: var(--mint); border-color: #a3c5b0; margin-left: clamp(.35rem, 2vw, 1.6rem); }
 .bubble.pico b { color: var(--green); }
-.takeaway { padding-block: .35rem; background: transparent; border: 0; border-left: 3px solid var(--gold); border-radius: 0; }
-.script { margin-bottom: 1.25rem; border: 1px solid var(--line); border-left: 4px solid var(--green); border-radius: 10px; background: var(--cream); }
-.script summary { padding: .8rem clamp(.8rem, 2.2vw, 1.35rem); }
-.script[open] summary { margin: 0; border-bottom: 1px solid var(--line); }
-.script summary span { display: inline-block; margin-left: .5em; color: var(--green); font-size: .82rem; font-weight: 750; }
-.script-body { max-width: 50rem; padding: 1rem clamp(.8rem, 2.2vw, 1.35rem) 1.25rem; font-size: 1rem; }
-.script-body p + p { margin-top: .85rem; }
-.script-body a { color: var(--green); font-weight: 800; text-decoration: underline; text-underline-offset: .2em; }
+.lesson-copy { max-width: 55rem; margin-block-end: 1.45rem; padding-inline-start: clamp(.7rem, 1.9vw, 1.1rem); border-inline-start: 3px solid var(--gold); }
+.lesson-copy p + p { margin-block-start: .65rem; }
 .equation { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; padding: 1rem; background: var(--cream); border: 1px solid var(--line); border-radius: 12px; }
 .equation span { flex: 1 0 min(125px, 36%); display: grid; text-align: center; background: var(--mint); padding: .5rem; border-radius: 7px; font-size: .82rem; }
 .equation b { font: 800 1.18rem/1.5 ui-monospace, monospace; }
